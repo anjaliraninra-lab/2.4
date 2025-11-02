@@ -1,0 +1,127 @@
+// ====================== LAMBDA + STREAMS PROGRAM (ALL PARTS) ======================
+
+import java.util.*;
+import java.util.stream.*;
+import java.util.Comparator;
+
+class Employee {
+    String name;
+    int age;
+    double salary;
+
+    Employee(String name, int age, double salary) {
+        this.name = name;
+        this.age = age;
+        this.salary = salary;
+    }
+
+    public String toString() {
+        return name + "\t" + age + "\t" + salary;
+    }
+}
+
+class Student {
+    String name;
+    int marks;
+
+    Student(String name, int marks) {
+        this.name = name;
+        this.marks = marks;
+    }
+}
+
+class Product {
+    String name;
+    double price;
+    String category;
+
+    Product(String name, double price, String category) {
+        this.name = name;
+        this.price = price;
+        this.category = category;
+    }
+
+    public String toString() {
+        return name + "\t" + price + "\t" + category;
+    }
+}
+
+public class LambdaStreamDemo {
+    public static void main(String[] args) {
+
+        // ====================== PART A: SORTING EMPLOYEES ======================
+        System.out.println("=== PART A: SORTING EMPLOYEES USING LAMBDA ===");
+
+        List<Employee> empList = Arrays.asList(
+                new Employee("Rohan", 28, 35000),
+                new Employee("Anita", 24, 42000),
+                new Employee("Karan", 30, 50000),
+                new Employee("Meera", 22, 38000)
+        );
+
+        System.out.println("\nSort by Name (A-Z):");
+        empList.stream()
+                .sorted((e1, e2) -> e1.name.compareTo(e2.name))
+                .forEach(System.out::println);
+
+        System.out.println("\nSort by Age (Ascending):");
+        empList.stream()
+                .sorted((e1, e2) -> e1.age - e2.age)
+                .forEach(System.out::println);
+
+        System.out.println("\nSort by Salary (Descending):");
+        empList.stream()
+                .sorted((e1, e2) -> Double.compare(e2.salary, e1.salary))
+                .forEach(System.out::println);
+
+
+        // ====================== PART B: STREAM FILTER & SORT ======================
+        System.out.println("\n\n=== PART B: FILTER & SORT STUDENTS USING STREAMS ===");
+
+        List<Student> studentList = Arrays.asList(
+                new Student("Arjun", 82),
+                new Student("Neha", 65),
+                new Student("Riya", 91),
+                new Student("Vikas", 74),
+                new Student("Sara", 89)
+        );
+
+        System.out.println("\nStudents scoring above 75%, sorted by marks:");
+        studentList.stream()
+                .filter(s -> s.marks > 75)
+                .sorted((s1, s2) -> s2.marks - s1.marks) // sort descending by marks
+                .map(s -> s.name + " (" + s.marks + ")")
+                .forEach(System.out::println);
+
+
+        // ====================== PART C: PRODUCT STREAM OPERATIONS ======================
+        System.out.println("\n\n=== PART C: PRODUCT DATA ANALYSIS USING STREAMS ===");
+
+        List<Product> productList = Arrays.asList(
+                new Product("Laptop", 55000, "Electronics"),
+                new Product("Mobile", 25000, "Electronics"),
+                new Product("Shirt", 1500, "Clothing"),
+                new Product("Jeans", 2200, "Clothing"),
+                new Product("TV", 40000, "Electronics")
+        );
+
+        System.out.println("\nGroup by Category:");
+        Map<String, List<Product>> grouped = productList.stream()
+                .collect(Collectors.groupingBy(p -> p.category));
+        System.out.println(grouped);
+
+        System.out.println("\nMost Expensive Product in Each Category:");
+        Map<String, Optional<Product>> maxInCategory =
+                productList.stream()
+                        .collect(Collectors.groupingBy(
+                                p -> p.category,
+                                Collectors.maxBy(Comparator.comparingDouble(p -> p.price))
+                        ));
+        System.out.println(maxInCategory);
+
+        System.out.println("\nAverage Price of All Products:");
+        double avgPrice = productList.stream()
+                .collect(Collectors.averagingDouble(p -> p.price));
+        System.out.println("Average Price = " + avgPrice);
+    }
+}
